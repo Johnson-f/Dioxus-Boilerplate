@@ -1,23 +1,48 @@
 use dioxus::prelude::*;
 
-const HERO_CSS: Asset = asset!("/assets/styling/hero.css");
 const HEADER_SVG: Asset = asset!("/assets/header.svg");
 
 #[component]
 pub fn Hero() -> Element {
     rsx! {
-        document::Link { rel: "stylesheet", href: HERO_CSS }
-
         div {
-            id: "hero",
-            img { src: HEADER_SVG, id: "header" }
-            div { id: "links",
-                a { href: "https://dioxuslabs.com/learn/0.7/", "📚 Learn Dioxus" }
-                a { href: "https://dioxuslabs.com/awesome", "🚀 Awesome Dioxus" }
-                a { href: "https://github.com/dioxus-community/", "📡 Community Libraries" }
-                a { href: "https://github.com/DioxusLabs/sdk", "⚙️ Dioxus Development Kit" }
-                a { href: "https://marketplace.visualstudio.com/items?itemName=DioxusLabs.dioxus", "💫 VSCode Extension" }
-                a { href: "https://discord.gg/XgGxMSkvUM", "👋 Community Discord" }
+            class: "m-0 flex flex-col justify-center items-center",
+            img {
+                src: HEADER_SVG,
+                class: "max-w-[1200px]"
+            }
+            div {
+                class: "w-[400px] text-left text-xl text-white flex flex-col",
+                a {
+                    href: "https://dioxuslabs.com/learn/0.7/",
+                    class: "text-white no-underline my-2.5 border border-white rounded-md p-2.5 hover:bg-[#1f1f1f] cursor-pointer transition-colors",
+                    "📚 Learn Dioxus"
+                }
+                a {
+                    href: "https://dioxuslabs.com/awesome",
+                    class: "text-white no-underline my-2.5 border border-white rounded-md p-2.5 hover:bg-[#1f1f1f] cursor-pointer transition-colors",
+                    "🚀 Awesome Dioxus"
+                }
+                a {
+                    href: "https://github.com/dioxus-community/",
+                    class: "text-white no-underline my-2.5 border border-white rounded-md p-2.5 hover:bg-[#1f1f1f] cursor-pointer transition-colors",
+                    "📡 Community Libraries"
+                }
+                a {
+                    href: "https://github.com/DioxusLabs/sdk",
+                    class: "text-white no-underline my-2.5 border border-white rounded-md p-2.5 hover:bg-[#1f1f1f] cursor-pointer transition-colors",
+                    "⚙️ Dioxus Development Kit"
+                }
+                a {
+                    href: "https://marketplace.visualstudio.com/items?itemName=DioxusLabs.dioxus",
+                    class: "text-white no-underline my-2.5 border border-white rounded-md p-2.5 hover:bg-[#1f1f1f] cursor-pointer transition-colors",
+                    "💫 VSCode Extension"
+                }
+                a {
+                    href: "https://discord.gg/XgGxMSkvUM",
+                    class: "text-white no-underline my-2.5 border border-white rounded-md p-2.5 hover:bg-[#1f1f1f] cursor-pointer transition-colors",
+                    "👋 Community Discord"
+                }
             }
         }
     }

@@ -8,3 +8,6 @@ pub use navbar::Navbar;
 
 mod echo;
 pub use echo::Echo;
+
+// Export Tailwind CSS asset
+pub const TAILWIND_CSS: dioxus::prelude::Asset = dioxus::prelude::asset!("/tailwind.css");

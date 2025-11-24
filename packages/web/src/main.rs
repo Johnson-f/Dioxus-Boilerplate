@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use ui::Navbar;
+use ui::{Navbar, TAILWIND_CSS};
 use views::{Blog, Home};
 
 mod views;
@@ -29,7 +29,8 @@ fn App() -> Element {
     rsx! {
         // Global app resources
         document::Link { rel: "icon", href: FAVICON }
-        document::Link { rel: "stylesheet", href: MAIN_CSS }
+        // document::Link { rel: "stylesheet", href: MAIN_CSS }
+        document::Link { rel: "stylesheet", href: TAILWIND_CSS }
 
         Router::<Route> {}
     }
@@ -43,10 +44,12 @@ fn WebNavbar() -> Element {
         Navbar {
             Link {
                 to: Route::Home {},
+                class: "text-white mr-5 no-underline transition-colors duration-200 ease-in-out hover:text-[#91a4d2] cursor-pointer",
                 "Home"
             }
             Link {
                 to: Route::Blog { id: 1 },
+                class: "text-white mr-5 no-underline transition-colors duration-200 ease-in-out hover:text-[#91a4d2] cursor-pointer",
                 "Blog"
             }
         }

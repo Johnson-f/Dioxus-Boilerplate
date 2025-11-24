@@ -41,10 +41,12 @@ fn MobileNavbar() -> Element {
         Navbar {
             Link {
                 to: Route::Home {},
+                class: "text-white mr-5 no-underline transition-colors duration-200 ease-in-out hover:text-[#91a4d2] cursor-pointer",
                 "Home"
             }
             Link {
                 to: Route::Blog { id: 1 },
+                class: "text-white mr-5 no-underline transition-colors duration-200 ease-in-out hover:text-[#91a4d2] cursor-pointer",
                 "Blog"
             }
         }

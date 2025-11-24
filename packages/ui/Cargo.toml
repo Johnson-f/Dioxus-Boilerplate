@@ -6,6 +6,7 @@ edition = "2021"
 [dependencies]
 dioxus = { workspace = true }
 api = { workspace = true }
+manganis = "0.7.1"
 
 [features]
 server = ["api/server"]

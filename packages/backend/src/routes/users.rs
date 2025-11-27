@@ -1,6 +1,6 @@
 use actix_web::{
     web::{self, Data, Json},
-    HttpRequest, Result as ActixResult,
+    HttpMessage, HttpRequest, Result as ActixResult,
 };
 use serde::Serialize;
 
@@ -8,7 +8,6 @@ use crate::Turso::{
     AppState,
     get_supabase_user_id,
     SupabaseClaims,
-    TursoClient,
 };
 
 /// API Response wrapper
@@ -146,11 +145,9 @@ pub async fn get_user_database_info(
             Ok(Json(ApiResponse::success(response)))
         }
         Ok(None) => {
-            let response = serde_json::json!({
-                "message": "Database not initialized. Call /api/users/initialize to create it.",
-                "user_id": user_id,
-            });
-            Ok(Json(ApiResponse::error("Database not found")))
+            Err(actix_web::error::ErrorNotFound(
+                "Database not initialized. Call /api/users/initialize to create it."
+            ))
         }
         Err(e) => {
             log::error!("Error getting user database for {}: {}", user_id, e);

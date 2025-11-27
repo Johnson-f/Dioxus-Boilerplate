@@ -7,6 +7,9 @@ edition = "2021"
 dioxus = { workspace = true }
 api = { workspace = true }
 manganis = "0.7.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+gloo-storage = "0.3"
 
 [features]
 server = ["api/server"]

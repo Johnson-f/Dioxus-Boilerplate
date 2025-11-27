@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use crate::auth::context::use_auth;
-use crate::auth::types::AuthError;
 
 #[component]
 pub fn LoginForm() -> Element {
@@ -8,7 +7,7 @@ pub fn LoginForm() -> Element {
     let mut email = use_signal(|| String::new());
     let mut password = use_signal(|| String::new());
     let mut error = use_signal(|| Option::<String>::None);
-    let mut loading = use_signal(|| false);
+    let loading = use_signal(|| false);
 
     // Shared login logic
     let handle_login = move || {

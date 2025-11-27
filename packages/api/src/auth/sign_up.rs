@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use crate::auth::types::{AuthResponse, SupabaseUser};
-use serde_json::json;
 
 /// Sign up a new user
 #[post("/api/auth/signup")]
@@ -16,7 +15,7 @@ pub async fn signup(email: String, password: String) -> Result<AuthResponse, Ser
     let client = reqwest::Client::new();
     let url = format!("{}/auth/v1/signup", project_url);
 
-    let body = json!({
+    let body = serde_json::json!({
         "email": email,
         "password": password
     });

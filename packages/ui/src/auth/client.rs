@@ -8,7 +8,9 @@ const USER_KEY: &str = "supabase_user";
 /// Supabase authentication client
 #[derive(Clone)]
 pub struct SupabaseClient {
+    #[allow(dead_code)]
     project_url: String,
+    #[allow(dead_code)]
     anon_key: String,
 }
 

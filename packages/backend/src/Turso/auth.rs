@@ -131,6 +131,7 @@ pub async fn validate_supabase_jwt_token(token: &str, config: &SupabaseConfig) -
 }
 
 /// Validate JWT token from query parameter (for WebSocket connections)
+#[allow(dead_code)]
 pub async fn validate_jwt_token_from_query(token: &str) -> Result<SupabaseClaims, AuthError> {
     // Decode and validate basic JWT structure
     let claims = decode_jwt_payload::<SupabaseClaims>(token)?;

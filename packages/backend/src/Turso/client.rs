@@ -2,8 +2,9 @@ use anyhow::{Context, Result};
 use libsql::{Connection, Database, Builder};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
+use serde_json;
 use std::collections::HashMap;
-use log::{info, warn};
+use log::info;
 use chrono;
 
 use super::config::TursoConfig;
@@ -149,11 +150,13 @@ impl TursoClient {
 
     /// Create database via Turso API
     async fn create_database_via_api(&self, db_name: &str) -> Result<TursoDatabaseInfo> {
+        const GROUP_NAME: &str = "users-data";
+        
         let url = format!("https://api.turso.tech/v1/organizations/{}/databases", self.config.turso_org);
 
         let mut payload = HashMap::new();
         payload.insert("name", db_name);
-        payload.insert("group", "users-group"); // Use users-group for user databases
+        payload.insert("group", GROUP_NAME);
 
         let response = self.http_client
             .post(&url)
@@ -163,22 +166,31 @@ impl TursoClient {
             .await
             .context("Failed to send database creation request")?;
 
-        if !response.status().is_success() {
-            let error_text = response.text().await.unwrap_or_default();
+        let status = response.status();
+        let response_text = response.text().await.unwrap_or_default();
 
+        if !status.is_success() {
             // Check if the error is because database already exists
-            if error_text.contains("already exists") {
+            if response_text.contains("already exists") {
                 info!("Database {} already exists, fetching existing info", db_name);
                 return self.get_existing_database_info(db_name).await;
             }
 
-            anyhow::bail!("Failed to create database: {}", error_text);
+            anyhow::bail!("Failed to create database: {}", response_text);
         }
 
-        let create_response: TursoCreateDbResponse = response
-            .json()
-            .await
-            .context("Failed to parse database creation response")?;
+        // Log the response for debugging
+        info!("Turso API response: {}", response_text);
+
+        // Try to parse the response
+        let create_response: TursoCreateDbResponse = serde_json::from_str(&response_text)
+            .map_err(|e| {
+                anyhow::anyhow!(
+                    "Failed to parse database creation response: {}. Response body: {}",
+                    e,
+                    response_text
+                )
+            })?;
 
         Ok(create_response.database)
     }

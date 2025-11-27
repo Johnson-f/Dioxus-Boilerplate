@@ -110,7 +110,17 @@ impl AuthContextData {
             Ok(auth_response) => {
                 self.is_authenticated.set(true);
                 self.user.set(Some(auth_response.user));
+                
+                // Clone access token before moving it
+                let access_token = auth_response.access_token.clone();
                 self.token.set(Some(auth_response.access_token));
+                
+                // Initialize user database after successful login
+                spawn(async move {
+                    // Call initialize in the background - errors are non-critical
+                    let _ = api::initialize_user_database(access_token).await;
+                });
+                
                 self.loading.set(false);
                 Ok(())
             }

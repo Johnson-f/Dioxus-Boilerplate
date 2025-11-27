@@ -12,6 +12,9 @@ pub struct TursoConfig {
     pub turso_api_token: String,
     /// Turso organization name
     pub turso_org: String,
+    /// Turso primary location/region (e.g., "iad", "ord", "sjc")
+    #[allow(dead_code)]
+    pub turso_location: String,
     /// Supabase configuration
     pub supabase: SupabaseConfig,
 }
@@ -41,6 +44,8 @@ impl TursoConfig {
                 .map_err(|_| "TURSO_API_TOKEN environment variable not set")?,
             turso_org: env::var("TURSO_ORG")
                 .map_err(|_| "TURSO_ORG environment variable not set")?,
+            turso_location: env::var("TURSO_LOCATION")
+                .unwrap_or_else(|_| "iad".to_string()), // Default to "iad" (Washington, D.C.)
             supabase: supabase_config,
         })
     }

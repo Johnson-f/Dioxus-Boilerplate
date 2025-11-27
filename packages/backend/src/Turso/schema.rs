@@ -1,5 +1,4 @@
 use anyhow::Result;
-use libsql::Connection;
 use log::info;
 use chrono;
 
@@ -96,6 +95,7 @@ pub fn get_current_schema_version() -> SchemaVersion {
 }
 
 /// Expected schema for synchronization
+#[allow(dead_code)]
 pub fn get_expected_schema() -> Vec<TableSchema> {
     vec![
         TableSchema {

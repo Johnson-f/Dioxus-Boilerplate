@@ -1,75 +1,168 @@
 # Development
 
-Your new workspace contains a member crate for each of the web, desktop and mobile platforms, a `ui` crate for shared components and a `api` crate for shared backend logic:
+A fullstack Dioxus application with authentication, user database management, and multi-platform support.
+
+## Project Structure
 
 ```
-your_project/
+# You can name your project anything you want, but it's best to keep it short and descriptive.
+Your-project-name/
 ├─ README.md
 ├─ Cargo.toml
+├─ start.sh              # Script to start the backend server
 └─ packages/
-   ├─ web/
-   │  └─ ... # Web specific UI/logic
-   ├─ desktop/
-   │  └─ ... # Desktop specific UI/logic
-   ├─ mobile/
-   │  └─ ... # Mobile specific UI/logic
-   ├─ api/
-   │  └─ ... # All shared server logic
-   └─  ui/
-      └─ ... # Component shared between multiple platforms
+   ├─ web/               # Web platform (WASM)
+   ├─ desktop/           # Desktop platform
+   ├─ mobile/            # Mobile platform
+   ├─ api/               # Shared server functions (Dioxus fullstack)
+   ├─ backend/           # Backend API server (Actix Web + Turso)
+   └─ ui/                 # Shared UI components and client logic
 ```
 
-## Platform crates
+## Platform Crates
 
-Each platform crate contains the entry point for the platform, and any assets, components and dependencies that are specific to that platform. For example, the desktop crate in the workspace looks something like this:
+Each platform crate contains the entry point and platform-specific views. The web platform includes authentication views:
 
+### Web Platform
 ```
-desktop/ # The desktop crate contains all platform specific UI, logic and dependencies for the desktop app
-├─ assets/ # Assets used by the desktop app - Any platform specific assets should go in this folder
+web/
+├─ assets/              # Web-specific assets (CSS, favicon)
 ├─ src/
-│  ├─ main.rs # The entrypoint for the desktop app. It also defines the routes for the desktop platform
-│  ├─ views/ # The views each route will render in the desktop version of the app
-│  │  ├─ mod.rs # Defines the module for the views route and re-exports the components for each route
-│  │  ├─ blog.rs # The component that will render at the /blog/:id route
-│  │  ├─ home.rs # The component that will render at the / route
-├─ Cargo.toml # The desktop crate's Cargo.toml - This should include all desktop specific dependencies
+│  ├─ main.rs          # Entry point and route definitions
+│  └─ views/
+│     ├─ mod.rs        # Route module exports
+│     ├─ home.rs       # Home page (/)
+│     ├─ blog.rs       # Blog post page (/blog/:id)
+│     ├─ login.rs      # Login page (/login)
+│     └─ signup.rs     # Signup page (/signup)
+└─ Cargo.toml
 ```
 
-When you start developing with the workspace setup each of the platform crates will look almost identical. The UI starts out exactly the same on all platforms. However, as you continue developing your application, this setup makes it easy to let the views for each platform change independently.
+### Desktop & Mobile Platforms
+Similar structure to web, but without authentication views (can be added as needed).
 
-## Shared UI crate
+## Shared UI Crate
 
-The workspace contains a `ui` crate with components that are shared between multiple platforms. You should put any UI elements you want to use in multiple platforms in this crate. You can also put some shared client side logic in this crate, but be careful to not pull in platform specific dependencies. The `ui` crate starts out something like this:
+The `ui` crate contains shared components and client-side logic used across all platforms. It includes authentication components and context:
 
 ```
 ui/
+├─ assets/             # Shared assets
 ├─ src/
-│  ├─ lib.rs # The entrypoint for the ui crate
-│  ├─ hero.rs # The Hero component that will be used in every platform
-│  ├─ echo.rs # The shared echo component that communicates with the server
-│  ├─ navbar.rs # The Navbar component that will be used in the layout of every platform's router
+│  ├─ lib.rs          # Entry point, exports all modules
+│  ├─ auth/           # Authentication module
+│  │  ├─ mod.rs       # Auth module exports
+│  │  ├─ context.rs   # AuthContext provider and use_auth hook
+│  │  ├─ client.rs    # SupabaseClient - calls server functions
+│  │  ├─ login_form.rs # Login form component
+│  │  ├─ signup_form.rs # Signup form component
+│  │  └─ types.rs     # Auth types (AuthError, AuthResponse, etc.)
+│  ├─ navbar.rs       # Navigation bar component
+│  ├─ hero.rs         # Hero section component
+│  └─ echo.rs         # Echo component (example server function usage)
+└─ Cargo.toml
 ```
 
-## Shared backend logic
+**Key Features:**
+- **Authentication**: Complete auth system with login/signup forms
+- **Context API**: `AuthProvider` and `use_auth()` hook for managing auth state
+- **Server Functions**: Client calls Dioxus server functions (not direct HTTP)
+- **LocalStorage**: Token and user data persistence
 
-The workspace contains a `api` crate with shared backend logic. This crate defines all of the shared server functions for all platforms. Server functions are async functions that expose a public API on the server. They can be called like a normal async function from the client. When you run `dx serve`, all of the server functions will be collected in the server build and hosted on a public API for the client to call. The `api` crate starts out something like this:
+## API Crate (Server Functions)
+
+The `api` crate contains Dioxus server functions that run on the server and can be called from the client like regular async functions. These functions handle authentication and communicate with the backend API.
 
 ```
 api/
 ├─ src/
-│  ├─ lib.rs # Exports a server function that echos the input string
+│  ├─ lib.rs          # Main exports and shared types
+│  │                  # - echo() - Example server function
+│  │                  # - initialize_user_database() - Initialize user's Turso DB
+│  │                  # - get_user_info() - Get user database info
+│  └─ auth/           # Authentication server functions
+│     ├─ mod.rs       # Auth module exports
+│     ├─ login.rs     # POST /api/auth/login - Sign in user
+│     ├─ sign_up.rs   # POST /api/auth/signup - Sign up new user
+│     └─ types.rs     # Auth types (AuthResponse, SupabaseUser)
+└─ Cargo.toml
 ```
 
-### Serving Your App
+**Server Functions:**
+- `api::auth::login(email, password)` - Authenticate user with Supabase
+- `api::auth::signup(email, password)` - Create new user account
+- `api::initialize_user_database(token)` - Initialize user's Turso database
+- `api::get_user_info(token)` - Get user's database information
 
-Navigate to the platform crate of your choice:
+**Note:** Server functions are automatically available on both server and client. On the client (WASM), they make HTTP requests. On the server, they execute directly.
+
+## Backend Crate
+
+The `backend` crate is a standalone Actix Web server that handles:
+- User database initialization (Turso)
+- JWT authentication (Supabase)
+- Database management operations
+
+```
+backend/
+├─ src/
+│  ├─ main.rs         # Actix Web server setup and routes
+│  ├─ routes/
+│  │  ├─ mod.rs       # Route module exports
+│  │  └─ users.rs      # User routes (/api/users/initialize, /api/users/info)
+│  └─ Turso/          # Turso database client
+│     ├─ mod.rs        # Turso module exports
+│     ├─ config.rs     # Configuration (env vars, Supabase config)
+│     ├─ client.rs     # TursoClient - database creation/management
+│     ├─ schema.rs     # Database schema initialization
+│     └─ auth.rs       # JWT validation and Supabase claims
+├─ ENV_SETUP.md       # Environment variable setup guide
+└─ Cargo.toml
+```
+
+**Key Features:**
+- **Turso Integration**: Creates and manages user databases in Turso
+- **Supabase Auth**: Validates JWT tokens from Supabase
+- **Database Groups**: Uses "users-data" group in Turso for user databases
+- **Registry Database**: Central registry to track user databases
+
+## Getting Started
+
+### 1. Start the Backend
+
 ```bash
-cd web
+./start.sh
 ```
 
-and serve:
+This starts the Actix Web backend server on port 9000 (default).
 
+### 2. Start the Frontend
+
+Navigate to the web platform:
+```bash
+cd packages/web
+```
+
+Serve the Dioxus app:
 ```bash
 dx serve
 ```
+
+The app will be available at `http://localhost:8080` (default).
+
+### 3. Environment Variables
+
+See `packages/backend/ENV_SETUP.md` for required environment variables:
+- Supabase configuration (URL, keys)
+- Turso configuration (API token, org, registry DB)
+- Backend URL
+
+## Authentication Flow
+
+1. **User signs up/logs in** → `ui/src/auth/` components
+2. **Client calls server function** → `api/src/auth/` server functions
+3. **Server function calls Supabase** → Authenticates user
+4. **On successful login** → `api::initialize_user_database()` is called
+5. **Backend creates Turso database** → User gets their own database
+6. **Tokens stored in LocalStorage** → User stays logged in
 

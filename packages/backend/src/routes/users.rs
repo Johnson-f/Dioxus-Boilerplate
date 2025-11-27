@@ -12,7 +12,7 @@ use crate::Turso::{
 
 /// API Response wrapper
 #[derive(Serialize)]
-struct ApiResponse<T> {
+pub struct ApiResponse<T> {
     success: bool,
     data: Option<T>,
     message: Option<String>,
@@ -27,6 +27,7 @@ impl<T> ApiResponse<T> {
         }
     }
 
+    #[allow(dead_code)]
     fn error(message: &str) -> ApiResponse<()> {
         ApiResponse {
             success: false,
